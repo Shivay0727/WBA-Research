@@ -105,14 +105,21 @@ The second check requires Node.js. To run only the simulation and its tests, use
 `.venv/release/bin/python scripts/run_system.py`. The system writes local MLflow
 runs in `mlruns/` and telemetry layers in `data/lake/`.
 
-## Optional Docker API
+## Isolated Docker check
 
-Use a current Docker installation. Bind only to loopback because the research API has no authentication.
+Run from the repository root on a machine with Docker and Python 3. The
+container has only its own loopback interface. For interactive browser use,
+follow the native API instructions above.
 
 ```sh
-docker build -t wba-sim .
-docker run --rm -p 127.0.0.1:8080:8080 wba-sim
+docker build -t wba-simulation .
+sh scripts/scan_image.sh
+docker run -d --name wba-local --network none --read-only --cap-drop ALL --security-opt no-new-privileges wba-simulation
+docker exec -i wba-local python - < scripts/api_smoke.py
+docker stop wba-local
+docker rm wba-local
 ```
 
-Visit [the local API](http://127.0.0.1:8080/docs) and try the example above.
+Wait for Uvicorn startup before running the smoke test. Trivy downloads its
+public vulnerability database and reads a temporary image archive locally.
 Do not connect this software to physical vehicle controls.

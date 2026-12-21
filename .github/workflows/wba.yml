@@ -24,7 +24,9 @@ jobs:
       - run: docker build -t wba-simulation .
       - name: Check isolated simulation container
         run: |
-          docker run -d --name wba-ci -p 127.0.0.1:8080:8080 wba-simulation
+          docker run -d --name wba-ci --network none --read-only --cap-drop ALL --security-opt no-new-privileges wba-simulation
           trap 'docker rm -f wba-ci' EXIT
-          curl --max-time 3 --retry 15 --retry-all-errors --retry-delay 1 -fsS http://127.0.0.1:8080/health || { docker logs wba-ci; exit 1; }
-          python scripts/api_smoke.py
+          docker exec wba-ci python -c 'import socket,time; time.sleep(2); socket.create_connection(("127.0.0.1",8080),timeout=5).close()' || { docker logs wba-ci; exit 1; }
+          docker exec -i wba-ci python - < scripts/api_smoke.py
+      - name: Scan image packages
+        run: sh scripts/scan_image.sh
