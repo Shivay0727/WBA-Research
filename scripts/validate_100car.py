@@ -21,9 +21,9 @@ DATA = ROOT / "data/100car"
 OUT = ROOT / "artifacts/100car"
 BASE = "https://raw.githubusercontent.com/Yiru-Jiao/Reconstruct100CarNDSData/a9db69192bbc2c9c743b7a8a2d7687671159c0e4/RawData/"
 FILES = {
-    "100CarEventVideoReducedData_v1_5.txt":"ad064ebfab1108a202bc44ecb0e905ab8faa097be128681966243d53eb753cc0",
-    "HundredCar_Crash_Public_Compiled.txt":"0ac5d7974146afe091cfc06a955b4cb35c52a022d165d70b092eb43325cc1310",
-    "HundredCar_NearCrash_Public_Compiled.txt":"64d12c2ef4e2bb463f2de4ffc43a573100430a852b5fa53537790b905511dab4",
+    "100CarEventVideoReducedData_v1_5.txt":"ad064ebfab1108a202bc44ecb0e905ab8faa097be128681966243d53eb753cc0",  # pragma: allowlist secret (public file SHA-256)
+    "HundredCar_Crash_Public_Compiled.txt":"0ac5d7974146afe091cfc06a955b4cb35c52a022d165d70b092eb43325cc1310",  # pragma: allowlist secret (public file SHA-256)
+    "HundredCar_NearCrash_Public_Compiled.txt":"64d12c2ef4e2bb463f2de4ffc43a573100430a852b5fa53537790b905511dab4",  # pragma: allowlist secret (public file SHA-256)
 }
 FIELDS = ["ID","range","range_rate","azimuth"]
 

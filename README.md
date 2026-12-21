@@ -1,12 +1,39 @@
 # WBA — Intelligent Braking and Predictive Safety System
 
-[Public crash validation and paired warning results](docs/external_validation.md) · Include this review with `python -m scripts.run_project --external` after downloading the inputs with `--external --download`.
+**Can a forward collision warning react earlier to sustained braking without alerting every time a driver briefly slows down?**
 
-Independent automotive data science portfolio project inspired by Warning, Braking and Alert systems. Focus: vehicle telemetry, driving scenario mining, collision risk, road friction, simulated emergency/adaptive braking, comfort, sensor faults, predictive maintenance and statistical evaluation.
+In the tightest pilot case, the lead vehicle braked at 6 m/s² with a 12 m gap. Constant-speed time to collision (TTC) gave 1.30 seconds of warning against a 1.50-second target. An acceleration-aware rule reached 1.50 seconds, but adding 100 ms of delivery delay put it below target again.
 
-**Status** — Local research prototype. Synthetic experiments and four recorded NGSIM windows run together. The constant-speed warning baseline missed one approved pilot timing target. No production or certification claim. Independent of Bentley.
+**Release decision** — Keep constant-speed TTC as the simulation API reference. Evaluate acceleration-aware rules offline until their timing is more consistent across delays. This independent research prototype has no vehicle control or safety certification.
 
-[Security and privacy](SECURITY.md)
+[User guide (PDF)](output/pdf/WBA-User-Guide.pdf) · [Evaluation report](docs/external_validation.md) · [Security](SECURITY.md)
+
+## Results on held-out simulation seeds
+
+Each of 2,500 seeds generated two matched cases. The lead vehicle either continued braking or recovered after a short slowdown. Higher timely counts and lower false counts are preferable.
+
+| Warning rule | Timely / 2,500 sustained | False / 2,500 transient |
+| --- | ---: | ---: |
+| Constant speed | 1,073 | 435 |
+| Corroborated acceleration | 1,819 | 978 |
+| Persistent confirmation | 1,426 | 665 |
+| Balanced acceleration | 1,453 | 630 |
+
+Balanced produced 35 fewer false warnings than persistent confirmation. The paired change was −1.40 percentage points (95% bootstrap interval −2.48 to −0.36). Its 27 additional timely warnings conceal a reversal. It gained 76 at 200 ms but lost 49 across the two shorter delays. Against constant speed, it still produced 195 more false warnings.
+
+## What the recordings establish
+
+- **Traffic replay.** Four one-minute [NGSIM windows](docs/ngsim_replay.md) support inspection of 279 lead decelerations. Only 233 have complete three-second follow-up. Recorded gaps alone cannot establish crash prevention.
+- **Independent event labels.** The [100-Car review](docs/external_validation.md) compares crashes and near-crashes using radar strictly before incident onset. Only six crashes had enough history for model scoring. Near-crashes can justify warnings, so the study cannot estimate a normal-driving false-alarm rate.
+
+## Review the implementation
+
+| Question | Code and evidence |
+| --- | --- |
+| How is the closing-speed trend estimated? | [Estimator](scripts/deadline_acceleration.py) and [paired trials](scripts/release_trials.py) |
+| Does the model use future measurements? | [Radar evaluation](scripts/validate_100car.py) and [time-boundary tests](integration_tests/test_external.py) |
+| Which observations qualify for follow-up? | [SQL analysis](sql/deceleration_followup.sql) and [review](docs/evidence_review.md) |
+| What runs in the API? | [FastAPI routes](service/app.py) and [integration tests](integration_tests/test_system.py) |
 
 ## How to use WBA
 

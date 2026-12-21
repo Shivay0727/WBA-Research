@@ -12,6 +12,13 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: '3.11'
+      - name: Scan source and tracked files
+        run: |
+          python -m venv "$RUNNER_TEMP/scanner"
+          source "$RUNNER_TEMP/scanner/bin/activate"
+          pip install bandit==1.9.4 "detect-secrets~=1.5.0"
+          bandit -q -ll -r scripts service dashboard
+          detect-secrets scan | python -c 'import json,sys; sys.exit(bool(json.load(sys.stdin)["results"]))'
       - run: pip install -r training/system-requirements.txt
       - run: python scripts/run_system.py
       - run: docker build -t wba-simulation .
