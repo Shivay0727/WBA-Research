@@ -26,12 +26,19 @@ def simulation_rng(seed: int) -> Random:
 def _execute(argv, *, timeout, capture=False):
     if not Path(argv[0]).is_absolute() or argv[0] not in (sys.executable, "/usr/bin/curl", *BROWSERS):
         raise ValueError("Unexpected executable")
-    # No shell, inherited input or arbitrary executable lookup. Only fixed callers below.
-    return subprocess.run(  # nosec B603
-        argv, cwd=ROOT, check=True, shell=False, timeout=timeout,
-        stdin=subprocess.DEVNULL, capture_output=capture,
-        env={**os.environ, "PYTHONPATH": os.pathsep.join((str(ROOT), str(ROOT / "scripts")))},
-    )
+    # Build from scratch. Never forward caller credentials, proxies or loader settings.
+    with tempfile.TemporaryDirectory(prefix="wba-") as home:
+        env = {"HOME": home, "TMPDIR": home, "PATH": "/usr/bin:/bin", "LANG": "C"}
+        if argv[0] == sys.executable:
+            env.update(
+                PYTHONPATH=os.pathsep.join((str(ROOT), str(ROOT / "scripts"))),
+                PYTHONNOUSERSITE="1",
+                PYTHONUTF8="1",
+            )
+        return subprocess.run(  # nosec B603
+            argv, cwd=ROOT, check=True, shell=False, timeout=timeout,
+            stdin=subprocess.DEVNULL, capture_output=capture, env=env,
+        )
 
 
 def stage(name, *args):

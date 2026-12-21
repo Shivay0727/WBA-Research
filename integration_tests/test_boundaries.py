@@ -1,4 +1,6 @@
 """Offline checks of the local execution and service boundaries."""
+import os
+import sys
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -10,6 +12,28 @@ from service.app import app
 
 
 class BoundaryTests(unittest.TestCase):
+    def test_child_environment(self):
+        sentinel = "parent-only-marker"
+        keys = ("AWS_SESSION_TOKEN", "GITHUB_TOKEN", "HTTPS_PROXY", "PYTHONPATH",
+                "PYTHONHOME", "LD_PRELOAD", "HOME", "PATH", "UNEXPECTED_VALUE")
+        with patch.dict(os.environ, dict.fromkeys(keys, sentinel)):
+            result = runtime._execute(
+                [sys.executable, "-c",
+                 "import os; print(any('parent-only-marker' in v for v in os.environ.values()))"],
+                timeout=10, capture=True,
+            )
+        self.assertEqual(result.stdout.strip(), b"False")
+
+    def test_external_tool_environment(self):
+        with patch.object(runtime.subprocess, "run") as run:
+            for executable in ("/usr/bin/curl", *runtime.BROWSERS):
+                runtime._execute([executable], timeout=5)
+                env = run.call_args.kwargs["env"]
+                self.assertEqual(set(env), {"HOME", "TMPDIR", "PATH", "LANG"})
+                self.assertEqual(env["PATH"], "/usr/bin:/bin")
+                self.assertEqual(env["TMPDIR"], env["HOME"])
+                self.assertFalse(Path(env["HOME"]).exists())
+
     def test_peer_address(self):
         with TestClient(app, base_url="http://localhost", client=("192.0.2.7", 5010)) as c:
             self.assertEqual(c.get("/health").status_code, 403)

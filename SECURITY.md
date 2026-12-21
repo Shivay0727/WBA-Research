@@ -37,3 +37,17 @@ The API checks peer address, Host and browser origin. Disable proxy headers.
 Use the native loopback server for interactive work. The isolated container
 has no external network interface and no published port. In CI, the image
 scan fails for any fixable finding or any high or critical finding.
+
+## Child process environment
+
+The project launcher builds a fresh environment for each Python stage, test
+suite, browser check and study download. It provides a fixed system PATH,
+a locale and temporary home and scratch directories. Python also receives
+project import paths, UTF-8 mode and disabled user site packages. The dashboard
+launcher starts Streamlit with the same restrictions. Shell credentials,
+proxy settings, custom certificate paths and loader overrides are not forwarded.
+Downloads therefore require direct HTTPS access with system trust settings.
+
+This limits environment inheritance. It does not sandbox filesystem access or
+clean the environment of commands you start directly, such as Docker or Uvicorn.
+Use a trusted checkout and avoid entering credentials into commands or logs.
