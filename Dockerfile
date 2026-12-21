@@ -1,8 +1,11 @@
-FROM python:3.12-slim@sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14
+FROM python:3.12-alpine@sha256:3ed2b2d6f92e4b4fce1ae0ea0e6759f05799626387ec288962e947565ab7d3dc
 WORKDIR /app
 ENV PYTHONDONTWRITEBYTECODE=1
 COPY service/requirements.txt /app/requirements.txt
-RUN pip install --no-cache-dir -r requirements.txt
+RUN apk upgrade --no-cache && \
+    python -m pip install --no-cache-dir --only-binary=:all: --upgrade pip==26.3.1 && \
+    python -m pip install --no-cache-dir --only-binary=:all: -r requirements.txt && \
+    python -m pip uninstall -y pip
 COPY scripts/score_fcw_sample.py scripts/score_fcw_sample.py
 COPY service/ service/
 USER 65534:65534
