@@ -1,0 +1,8 @@
+VERSION "1"
+NS_ :
+BS_:
+BU_: Simulator
+BO_ 256 Longitudinal: 6 Simulator
+ SG_ EgoSpeed : 0|16@1+ (0.01,0) [0|100] "m/s" Simulator
+ SG_ Range : 16|16@1+ (0.01,0) [0|600] "m" Simulator
+ SG_ RangeRate : 32|16@1- (0.01,0) [-100|100] "m/s" Simulator

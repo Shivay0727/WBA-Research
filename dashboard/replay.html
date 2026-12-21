@@ -1,0 +1,92 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<style>
+*{box-sizing:border-box}body{margin:0;color:#153345;font:14px system-ui;font-variant-numeric:tabular-nums}
+.wrap{background:#0c2333;color:#f2fafc;padding:18px;border-radius:15px}
+header,.controls,.stats{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{justify-content:space-between;font-weight:600}#state{background:#23465b;padding:6px 12px;border-radius:6px}
+svg{display:block;width:100%}.stats{display:grid;grid-template-columns:repeat(4,1fr);margin:8px 0 18px}
+small{color:#b0cbd9}b{display:block;font-size:20px;margin-top:3px}
+button,select{background:#244458;color:white;border:0;padding:9px 13px;border-radius:7px;cursor:pointer;font:inherit}
+#play{background:#60e4cb;color:#0c2333;font-weight:700;min-width:76px}
+input{flex:1;min-width:95px;accent-color:#60e4cb}output{min-width:58px}
+#graphs{margin-top:12px;cursor:crosshair}#graphs svg{background:#f3f7fa;border-radius:12px;touch-action:pan-y}
+@media(max-width:550px){.stats{grid-template-columns:1fr 1fr}b{font-size:16px}.wrap{padding:10px}.controls{gap:5px}button,select{padding:7px}}
+</style>
+<div class="wrap">
+<header><span id="ids"></span><span id="state" aria-live="polite"></span></header>
+<svg viewBox="0 0 920 198" role="img" aria-label="Top view of ego and lead vehicle moving right along a single lane">
+<defs>
+<pattern id="dash" width="95" height="6" patternUnits="userSpaceOnUse"><path d="M0 3H48" stroke="#aabfc9" stroke-width="4"/></pattern>
+<g id="car">
+<rect x="-42" y="-20" width="85" height="44" rx="13" fill="#061725" opacity=".6"/>
+<rect x="-43" y="-21" width="86" height="42" rx="12" fill="currentColor"/>
+<path d="M-27 -15 Q-33 0 -27 15 L16 16 Q27 0 16 -16Z" fill="#132a3e"/>
+<path d="M-17 -12 L7 -12 Q12 0 7 12 L-17 12Z" fill="currentColor"/>
+<path d="M-40 -15V-6 M-40 6V15" stroke="#ff785f" stroke-width="4"/>
+<path d="M39 -14V-7 M39 7V14" stroke="#fff" stroke-width="4"/>
+<path d="M12 -20l4 -5 M12 20l4 5" stroke="currentColor" stroke-width="4"/>
+</g></defs>
+<rect y="46" width="920" height="112" fill="#334858" rx="6"/>
+<path d="M0 52H920M0 152H920" stroke="#9cb2bd" stroke-width="2"/>
+<rect y="62" width="920" height="6" fill="url(#dash)"/><rect y="132" width="920" height="6" fill="url(#dash)"/>
+<g id="ego"><use href="#car" color="#60e4cb"/><text fill="#60e4cb" y="82" text-anchor="middle" font-size="17">EGO</text></g>
+<g id="lead"><use href="#car" color="#ffb362"/><text fill="#ffb362" y="82" text-anchor="middle" font-size="17">LEAD</text></g>
+<path id="measure" stroke="#d7e8ef" fill="none" stroke-width="1.5"/>
+<text id="gap" fill="#fff" font-size="19" text-anchor="middle"/>
+</svg>
+<div class="stats" id="stats"></div>
+<div class="controls">
+<button id="play">Play</button><button id="zero">0 s</button>
+<input id="seek" type="range" aria-label="Replay time in frames" min="0" step="1">
+<output id="clock"></output>
+<select aria-label="Playback speed" id="rate"><option value=".25">¼×</option><option value=".5" selected>½×</option><option value="1">1×</option><option value="2">2×</option></select>
+</div></div>
+<div id="graphs"></div>
+<script>
+const {rows,ego,lead}=__TRACE__;
+const $=id=>document.getElementById(id),zero=rows.findIndex(p=>p[0]===0);
+$('ids').textContent='Ego '+ego+'   →   Lead '+lead;
+$('seek').max=rows.length-1;
+const position=[0];
+for(let i=1;i<rows.length;i++) position.push(position[i-1]+.05*(rows[i][2]+rows[i-1][2]));
+const scale=600/Math.max(1,...rows.map((p,i)=>position[i]+p[1]));
+let index=zero, timer=null;
+const X=i=>145+735*i/(rows.length-1);
+let svg='';
+for(const [k,[name,cols,threshold]] of [['Speed · m/s',[2,3]],['Gap · m',[1]],['ML score',[4],.35],['TTC · s (≤10)',[5],3]].entries()){
+ const top=12+k*76, high=[null, null, 1,10][k]||Math.max(1,...rows.flatMap(r=>cols.map(c=>r[c])));
+ const Y=v=>top+58-54*Math.min(high,v)/high;
+ svg+='<text x="12" y="'+(top+23)+'" font-size="15" fill="#18364b">'+name+'</text><text id="read'+k+'" x="12" y="'+(top+45)+'" font-size="15" fill="#11695e"></text><path d="M145 '+(top+58)+'H880" stroke="#c3d4dc"/>';
+ if(threshold)svg+='<path d="M145 '+Y(threshold)+'H880" stroke="#a24a18" stroke-dasharray="5 4"/>';
+ cols.forEach((c,j)=>{
+ let d='',pen=false;
+ rows.forEach((r,i)=>{if(r[c]==null){pen=false;return}d+=(pen?'L':'M')+X(i)+' '+Y(r[c]);pen=true});
+ svg+='<path d="'+d+'" fill="none" stroke="'+(j?'#be590b':'#007568')+'" stroke-width="3"/>';
+ });
+}
+rows.forEach((r,i)=>{if(r[0]%10===0)svg+='<text x="'+X(i)+'" y="339" text-anchor="middle" font-size="15">'+r[0]/10+' s</text>'});
+$('graphs').innerHTML='<svg viewBox="0 0 920 355" role="img" aria-label="Synchronized speed, gap, ML and time to collision traces">'+svg+'<path stroke="#718799" stroke-dasharray="4 3" d="M'+X(zero)+' 8V311"/><path id="cursor" stroke="#162c45" stroke-width="2"/></svg>';
+function draw(i){
+ index=i;$('seek').value=i;
+ const [tick,g,a,b,m,t]=rows[i],x=90+position[i]*scale,y=x+86+g*scale;
+ $('ego').setAttribute('transform','translate('+x+' 101)');
+ $('lead').setAttribute('transform','translate('+y+' 101)');
+ $('measure').setAttribute('d','M'+(x+43)+' 43V32H'+(y-43)+'V43');
+ $('gap').setAttribute('x',(x+y)/2);$('gap').setAttribute('y',23);$('gap').textContent=g.toFixed(2)+' m';
+ $('clock').textContent=(tick/10).toFixed(1)+' s';
+ const state=m==null?'History unavailable':m>=.35?(t!=null&&t<=3?'Both flagged':'ML only'):(t!=null&&t<=3?'TTC only':'Neither flagged');
+ $('state').textContent=state;$('state').style.color=state.includes('flagged')&&state.startsWith('Neither')?'white':'#ffcf88';
+ const v=[a.toFixed(2),b.toFixed(2),m==null?'—':m.toFixed(3),t==null?(m==null?'—':'Opening / steady'):t.toFixed(2)];
+ $('stats').innerHTML=['Ego · m/s','Lead · m/s','ML score','TTC · s'].map((s,j)=>'<div><small>'+s+'</small><b>'+v[j]+'</b></div>').join('');
+ $('cursor').setAttribute('d','M'+X(i)+' 8V311');
+ [v[0]+' / '+v[1],g.toFixed(2),v[2],t==null?'—':v[3]].forEach((s,k)=>$('read'+k).textContent=s);
+}
+function stop(){clearInterval(timer);timer=null;$('play').textContent='Play'}
+function start(){if(index===rows.length-1)draw(0);$('play').textContent='Pause';timer=setInterval(()=>{draw(index+1);if(index===rows.length-1)stop()},100/Number($('rate').value))}
+$('play').onclick=()=>timer?stop():start();
+$('zero').onclick=()=>{stop();draw(zero)};
+$('rate').onchange=()=>{if(timer){stop();start()}};
+$('seek').oninput=e=>{stop();draw(Number(e.target.value))};
+$('graphs').onclick=e=>{const box=$('graphs').getBoundingClientRect();stop();draw(Math.max(0,Math.min(rows.length-1,Math.round(((e.clientX-box.left)*920/box.width-145)/735*(rows.length-1)))))};
+draw(zero);
+</script></html>

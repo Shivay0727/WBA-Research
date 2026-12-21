@@ -1,0 +1,9 @@
+-r requirements.txt
+-r ../service/requirements.txt
+pyarrow==24.0.0
+cantools==40.7.1
+asammdf==7.4.5
+mlflow-skinny==2.22.5
+httpx==0.28.1
+numpy==1.26.4
+pandas==2.3.3

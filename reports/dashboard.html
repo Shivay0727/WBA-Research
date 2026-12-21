@@ -1,0 +1,100 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WBA · Driving evidence</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f5;color:#102b38;font:16px/1.5 system-ui;font-variant-numeric:tabular-nums}
+main{max-width:1100px;margin:auto;padding:28px 4%}header{background:#102b38;color:white}
+h1,h2,p{margin:0 0 10px}h1{letter-spacing:-1px;font-size:clamp(28px,4vw,42px)}
+small,label,footer{font-size:13px;color:#486370}header small{color:#83e2d1;letter-spacing:2px}
+section{background:white;border:1px solid #dce4e6;border-radius:14px;padding:22px;margin-bottom:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px;margin:14px 0}
+strong{display:block;font-size:23px}select,button{display:block;border:1px solid #acbec5;border-radius:7px;padding:10px;color:inherit;background:white;font:inherit;width:100%}
+button{background:#006c65;color:white;cursor:pointer}button:disabled{opacity:.45}
+.chart{background:#f6f9fa;border-radius:10px;padding:12px;margin:8px 0}
+svg{display:block;width:100%;min-height:92px}text{fill:#425e69;font:14px system-ui}
+table{width:100%;border-collapse:collapse;text-align:right;font-size:14px;white-space:nowrap}
+th,td{padding:9px;border-bottom:1px solid #dfebec}th:first-child,td:first-child{text-align:left}
+.scroll{overflow:auto}a{color:#006c65}summary{cursor:pointer;font-weight:bold}#caseTitle{font-weight:650}
+@media(max-width:550px){section{padding:12px}.grid{grid-template-columns:1fr 1fr}main{padding:16px 3%}}
+</style>
+<header><main><small>WBA / INDEPENDENT RESEARCH</small><h1>Driving evidence</h1>
+Recorded freeway trajectories and synthetic policy experiments. Simulation and analysis only.</main></header>
+<main>
+<section><h2>Lead deceleration review</h2>
+<p>US-101 and I-80 · Four one-minute windows · 10 Hz</p>
+<div class="grid">
+<label>Warning screen<select id="screen"><option>All</option><option>ML only</option><option>TTC only</option><option>both</option><option>neither</option></select></label>
+<label>Road<select id="site"><option>All</option><option>i-80</option><option>us-101</option></select></label>
+<label>Period<select id="period"><option>All</option><option>initial</option><option>later</option></select></label>
+<label>3 s follow-up<select id="coverage"><option>All</option><option>Complete</option><option>Incomplete</option></select></label>
+</div>
+<div id="stats" class="grid" aria-live="polite"></div>
+<div class="grid"><button id="prev">← Previous</button><select id="pick" aria-label="Event"></select><button id="next">Next →</button></div>
+<div id="detail"></div>
+<small>Time zero marks detection after one second of deceleration. Traces stop when the pair changes or observations end. Only complete follow-up contributes to the median. A recorded gap cannot establish whether a warning prevented contact.</small>
+</section>
+<section><h2>Scenario screens</h2><p>All recordings. Events may overlap. ML score ≥ 0.35 and constant-speed TTC ≤ 3 seconds.</p>
+<div class="scroll" id="events"></div></section>
+<section><h2>Warning timing · synthetic pilot</h2><p>Target of at least 1.5 seconds of lead time in all four braking cases and no warnings in four steady controls. The acceleration method is experimental.</p><div class="scroll" id="pilot"></div></section>
+<section><h2>Simulated braking</h2><p>Adaptive minus emergency-only. Each pair shares the same initial conditions. Intervals resample seeds within each selected group.</p>
+<label>Road friction coefficient<select id="mu"><option>all</option><option>0.25</option><option>0.55</option><option>0.85</option></select></label>
+<div class="scroll" id="comparison"></div>
+<small>Impact speed includes zero for runs without contact. A zero-width bootstrap interval describes these pairs only.</small>
+<div class="grid" id="metrics"></div>
+<small>Risk scores use 1,000 synthetic holdout sessions. Sensor trials use injected faults. Wear error excludes censored assets.</small></section>
+<footer>Adapted from <a href="https://doi.org/10.21949/1504477">US DOT ITS DataHub NGSIM</a> under <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>. Filtered, paired, converted to SI units and scored. Independent project. No certification or vehicle control.</footer>
+</main>
+<script id="payload" type="application/json">__PAYLOAD__</script>
+<script>
+const el=id=>document.getElementById(id), D=JSON.parse(el('payload').textContent);
+const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const fmt=(v,n=2)=>v==null?'—':v.toFixed(n);
+const tile=(label,v)=>'<div><small>'+label+'</small><strong>'+esc(v)+'</strong></div>';
+function table(head,rows){
+ return '<table><thead><tr>'+head.map(v=>'<th>'+esc(v)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+}
+function chart(points,cols,label){
+ const high=Math.max(1,Math.ceil(Math.max(...points.flatMap(r=>cols.map(c=>r[c])))));
+ const X=t=>50+(t+20)*13, Y=v=>123-104*v/high;
+ let s='<div class="chart">'+label+'<svg role="img" aria-label="Time series" viewBox="0 0 730 155">';
+ for(let i=-20;i<=30;i+=10)s+='<path stroke="'+(i?'#dbe3e6':'#526e7c')+'" stroke-dasharray="4 3" d="M'+X(i)+' 12V123"/><text x="'+X(i)+'" y="144" text-anchor="middle">'+i/10+' s</text>';
+ s+='<text x="6" y="22">'+high+'</text><text x="6" y="123">0</text>';
+ cols.forEach((c,i)=>s+='<polyline fill="none" stroke="'+(i?'#bc520d':'#007a76')+'" stroke-width="3" points="'+points.map(r=>X(r[0])+','+Y(r[c])).join(' ')+'"/>');
+ return s+'</svg></div>';
+}
+let rows=[];
+function show(i){
+ el('prev').disabled=i<=0; el('next').disabled=i>=rows.length-1;
+ el('pick').selectedIndex=i;
+ const c=rows[i];
+ if(!c){el('detail').textContent='No matching events. Try a different filter.';return}
+ const pts=D.traces[c.case_id];
+ el('detail').innerHTML='<p id="caseTitle">'+esc(c.site.toUpperCase())+' · '+esc(c.period)+' · Ego '+esc(c.ego)+' → Lead '+esc(c.lead)+' · '+esc(c.screen)+'</p>'+
+ '<div class="grid">'+tile('ML score',fmt(c.score,3))+tile('TTC (s)',c.ttc_s==null?'No closing':fmt(c.ttc_s))+tile('Follow-up (s)',fmt(c.future_ticks/10,1))+tile('Minimum future gap (m)',fmt(c.min_gap_m))+'</div>'+
+ chart(pts,[1],'Bumper gap · m')+chart(pts,[2,3],'<b style="color:#007a76">Ego</b> / <b style="color:#ac4800">Lead</b> speed · m/s')+
+ '<details><summary>Inspect observations · '+esc(c.time)+' ms at detection</summary><div class="scroll">'+table(['Time (s)','Gap (m)','Ego (m/s)','Lead (m/s)','Score','TTC (s)'],pts.map(r=>[fmt(r[0]/10,1),...r.slice(1).map(v=>fmt(v))]))+'</div></details>';
+}
+function filter(){
+ rows=D.cases.filter(c=>['screen','site','period'].every(k=>el(k).value==='All'||el(k).value===c[k])&&(el('coverage').value==='All'||el('coverage').value===(c.future_ticks===30?'Complete':'Incomplete')));
+ const gaps=rows.map(c=>c.min_gap_m).filter(v=>v!=null).sort((a,b)=>a-b),n=gaps.length;
+ el('stats').innerHTML=tile('Events',rows.length)+tile('Complete',n)+tile('Median minimum gap (m)',n?fmt((gaps[Math.floor((n-1)/2)]+gaps[Math.floor(n/2)])/2):'—');
+ el('pick').innerHTML=rows.map(c=>'<option>Event '+esc(c.case_id)+'</option>').join('');
+ show(0);
+}
+function policies(){
+ const group=D.policies.filter(r=>r.mu===el('mu').value);
+ el('comparison').innerHTML=table(['Measure · '+group[0].pairs+' pairs','Emergency','Adaptive','Change','95% interval'],group.map(r=>{
+ const contact=r.metric==='contact', scale=contact?100:1;
+ return [({contact:'Contact (% / change in pp)',impact_speed_mps:'Impact speed (m/s)',peak_jerk_mps3:'Peak jerk (m/s³)'})[r.metric],...['emergency','adaptive','delta'].map(k=>fmt(r[k]*scale)),fmt(r.low*scale)+' to '+fmt(r.high*scale)]}));
+}
+for(const k of ['screen','site','period','coverage'])el(k).onchange=filter;
+el('pick').onchange=()=>show(el('pick').selectedIndex);
+el('prev').onclick=()=>show(el('pick').selectedIndex-1);
+el('next').onclick=()=>show(el('pick').selectedIndex+1);
+el('events').innerHTML=table(['Scenario','Total','Both','ML only','TTC only','Neither','Unscored'],D.events.map(e=>[e.scenario.replaceAll('_',' '),e.total,e.both,e.ml_only,e.ttc_only,e.neither,e.unscored]));
+el('metrics').innerHTML=tile('Logistic Brier',fmt(D.risk.metrics.logistic.brier,4))+tile('Physics Brier',fmt(D.risk.metrics.calibrated_physics_margin.brier,4))+tile('Injected faults detected',D.system.detected_faults+' / '+D.system.injected_faults)+tile('Wear MAE (days)',fmt(D.system.observed_wear_mae_days));
+el('pilot').innerHTML=table(['Method','12 m / −2','12 m / −6','40 m / −2','40 m / −6','Clean controls'],['constant_speed','windowed_acceleration'].map(m=>{
+ const group=D.pilot.filter(r=>r.method===m);
+ return [m.replaceAll('_',' '),...['12m_2','12m_6','40m_2','40m_6'].map(k=>{
+ const r=group.find(x=>x.scenario_id==='brake_'+k);return fmt(r.lead_time_s)+' s · '+r.result}),group.filter(r=>r.result==='no false warning').length+' / 4']}));
+el('mu').onchange=policies;filter();policies();
+</script></html>

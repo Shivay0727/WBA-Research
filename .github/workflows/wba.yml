@@ -1,0 +1,23 @@
+name: WBA synthetic system
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.11'
+      - run: pip install -r training/system-requirements.txt
+      - run: python scripts/run_system.py
+      - run: docker build -t wba-simulation .
+      - name: Check isolated simulation container
+        run: |
+          docker run -d --name wba-ci -p 127.0.0.1:8080:8080 wba-simulation
+          trap 'docker rm -f wba-ci' EXIT
+          curl --max-time 3 --retry 15 --retry-all-errors --retry-delay 1 -fsS http://127.0.0.1:8080/health || { docker logs wba-ci; exit 1; }
+          python scripts/api_smoke.py

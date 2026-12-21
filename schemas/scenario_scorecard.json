@@ -1,0 +1,9 @@
+[
+  {"name":"scenario_id","type":"STRING","mode":"NULLABLE"},
+  {"name":"warning_time_s","type":"FLOAT","mode":"NULLABLE"},
+  {"name":"reference_contact_s","type":"FLOAT","mode":"NULLABLE"},
+  {"name":"lead_time_s","type":"FLOAT","mode":"NULLABLE"},
+  {"name":"result","type":"STRING","mode":"NULLABLE"},
+  {"name":"pre_onset_warning","type":"INTEGER","mode":"NULLABLE"},
+  {"name":"acceleration_samples","type":"INTEGER","mode":"NULLABLE"}
+]
