@@ -1,7 +1,10 @@
 """Paired FCW experiments. Never pass future labels into the estimator."""
 import csv
 from collections import Counter
-from random import Random
+if __package__:
+    from .local_runtime import simulation_rng
+else:
+    from local_runtime import simulation_rng
 
 from compare_fcw_baselines import acceleration_aware_estimator
 from confirmed_acceleration import corroborated_estimator
@@ -45,7 +48,7 @@ def main():
                          "result","pre_onset_warning","source"])
         for suite, case, noise, gap_sd, seed, pattern, dropped, delay in trials():
             rows, ref = fresh_sample(case, noise, seed, dropped)
-            rng = Random(seed+50000)
+            rng = simulation_rng(seed+50000)
             if gap_sd:
                 for row in rows:
                     row["gap_m"] += rng.gauss(0, gap_sd)

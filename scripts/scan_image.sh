@@ -4,10 +4,12 @@ set -eu
 dir=$(mktemp -d)
 trap 'rm -f "$dir/image.tar"; rmdir "$dir"' EXIT
 docker save --output "$dir/image.tar" wba-simulation
+# The private parent stays mode 0700. Expose only this file to the scanner.
+chmod 0644 "$dir/image.tar"
 docker run --rm --cap-drop ALL --security-opt no-new-privileges \
-  --mount "type=bind,src=$dir,dst=/scan,readonly" \
+  --mount "type=bind,src=$dir/image.tar,dst=/image.tar,readonly" \
   aquasec/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36 \
-  image --input /scan/image.tar --scanners vuln --no-progress --format json > "$dir/report.json" || {
+  image --input /image.tar --scanners vuln --no-progress --format json > "$dir/report.json" || {
     rm -f "$dir/report.json"
     exit 1
   }

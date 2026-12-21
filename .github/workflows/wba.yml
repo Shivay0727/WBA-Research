@@ -17,7 +17,7 @@ jobs:
           python -m venv "$RUNNER_TEMP/scanner"
           source "$RUNNER_TEMP/scanner/bin/activate"
           pip install bandit==1.9.4 "detect-secrets~=1.5.0"
-          bandit -q -ll -r scripts service dashboard
+          bandit -q -r scripts service dashboard tests integration_tests
           detect-secrets scan | python -c 'import json,sys; sys.exit(bool(json.load(sys.stdin)["results"]))'
       - run: pip install -r training/system-requirements.txt
       - run: python scripts/run_system.py

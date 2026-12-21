@@ -2,7 +2,10 @@
 
 import csv
 from collections import Counter
-from random import Random
+if __package__:
+    from .local_runtime import simulation_rng
+else:
+    from local_runtime import simulation_rng
 
 from compare_fcw_baselines import acceleration_aware_estimator
 from evaluate_fcw_delivery import chronological_delivery
@@ -10,10 +13,10 @@ from score_fcw_sample import SAMPLE, constant_speed_ttc, replay, score
 
 
 def shuffled_delivery(rows, seed):
-    random = Random(seed)
+    rng = simulation_rng(seed)
     for row in rows:
         measured = float(row["time_from_onset_s"])
-        delay = random.choice((0.02, 0.05, 0.12, 0.22))
+        delay = rng.choice((0.02, 0.05, 0.12, 0.22))
         if row["scenario_id"] == "cut_in":
             # Force the last old-target measurement to arrive after the switch.
             if measured == 1.9:

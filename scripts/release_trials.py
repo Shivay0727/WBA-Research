@@ -1,7 +1,10 @@
 """Paired development comparisons and a frozen, separately seeded confirmation suite."""
 import csv
 from collections import Counter
-from random import Random
+if __package__:
+    from .local_runtime import simulation_rng
+else:
+    from local_runtime import simulation_rng
 
 from deadline_acceleration import deadline_estimator, trend_estimator, limited_estimator, guarded_estimator, balanced_estimator
 from benchmark_acceleration import trials
@@ -17,7 +20,7 @@ from validate_fcw_baselines import fresh_sample
 def additional_trials(start=8000, stop=8500, suite="randomized"):
     # Each seed supplies one sustained and one transient maneuver.
     for seed in range(start, stop):
-        r = Random(seed)
+        r = simulation_rng(seed)
         gap, a, pulse = r.uniform(10,24), r.uniform(3,8), r.uniform(.25,.95)
         delay, sd = r.choice((0,.1,.2)), r.choice((.02,.08))
         for case in (Scenario("sustained",gap,a),
@@ -40,7 +43,7 @@ def main():
                          "reference_contact_s","lead_time_s","result","pre_onset_warning","source"])
         for trial, (suite, case, noise, gap_sd, seed, _, dropped, delay) in enumerate(suites):
             rows, ref = fresh_sample(case, noise, seed, dropped)
-            rng = Random(seed+50000)
+            rng = simulation_rng(seed+50000)
             if gap_sd:
                 for row in rows:
                     row["gap_m"] += rng.gauss(0,gap_sd)

@@ -10,7 +10,7 @@ from service.app import app
 from service.simulation import advance, contact_risk
 
 ROOT = Path(__file__).resolve().parents[1]
-CLIENT = TestClient(app)
+CLIENT = TestClient(app, base_url="http://127.0.0.1", client=("127.0.0.1", 50000))
 
 
 class SystemTests(unittest.TestCase):

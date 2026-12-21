@@ -1,9 +1,10 @@
 """Build, evaluate and track the local WBA simulation system."""
 
-import os
 import json
-import subprocess
-import sys
+if __package__:
+    from .local_runtime import stage as run_stage, test_suite
+else:
+    from local_runtime import stage as run_stage, test_suite
 from pathlib import Path
 
 import mlflow
@@ -17,8 +18,7 @@ def main():
     with mlflow.start_run(run_name="local-system"):
         for stage in ("run_local_pipeline", "build_telemetry_layers",
                       "train_collision_risk", "evaluate_vehicle_system"):
-            subprocess.run([sys.executable, str(ROOT / "scripts" / f"{stage}.py")],
-                           cwd=ROOT, check=True)
+            run_stage(stage)
         risk = json.loads((ROOT / "artifacts/collision_risk/metrics.json").read_text())
         physical = json.loads((ROOT / "artifacts/vehicle_system/metrics.json").read_text())
         mlflow.log_params({"risk_horizon_s": risk["horizon_s"], "risk_train_sessions": 4000,
@@ -29,11 +29,7 @@ def main():
         for name in ("collision_risk", "vehicle_system"):
             mlflow.log_artifacts(str(ROOT / "artifacts" / name), artifact_path=name)
         mlflow.log_artifact(str(ROOT / "service" / "collision_model.json"))
-        subprocess.run(
-            [sys.executable, "-m", "unittest", "discover", "-s", "integration_tests", "-v"],
-            cwd=ROOT, env={**os.environ, "PYTHONPATH": os.pathsep.join((str(ROOT), str(ROOT / "scripts")))},
-            check=True,
-        )
+        test_suite("integration_tests")
         print("MLflow run", mlflow.active_run().info.run_id)
 
 

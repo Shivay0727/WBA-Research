@@ -3,7 +3,10 @@
 import csv
 import json
 from pathlib import Path
-from random import Random
+if __package__:
+    from .local_runtime import simulation_rng
+else:
+    from local_runtime import simulation_rng
 
 import joblib
 import numpy as np
@@ -22,7 +25,7 @@ FEATURES = ["gap_m", "closing_speed_mps", "ego_speed_mps", "lead_acceleration_mp
 
 
 def session(seed):
-    rng = Random(seed)
+    rng = simulation_rng(seed)
     ego = rng.uniform(8, 30)
     lead = max(0, ego - rng.uniform(-4, 10))
     gap = rng.uniform(5, 55)

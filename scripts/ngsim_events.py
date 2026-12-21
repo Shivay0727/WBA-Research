@@ -91,7 +91,8 @@ def main():
     with sqlite3.connect(":memory:") as db:
         events.to_sql("events", db, index=False)
         summary = pd.read_sql_query((ROOT / "sql/ngsim_events.sql").read_text(), db)
-    assert summary.total.sum() == len(events)
+    if summary.total.sum() != len(events):
+        raise ValueError("Scenario SQL totals do not match event count")
     summary.to_csv(folder / "summary.csv", index=False)
     print(summary.to_string(index=False))
 

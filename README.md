@@ -64,7 +64,7 @@ The first build downloads public datasets and generates local reports. Wait for 
 
 ### Try a warning request
 
-From the repository root in a second terminal, run `.venv/release/bin/python -m uvicorn service.app:app --host 127.0.0.1 --port 8080`. Open [API docs](http://127.0.0.1:8080/docs), select **POST /v1/simulation/fcw**, choose **Try it out**, enter the following body and click **Execute**.
+From the repository root in a second terminal, run `.venv/release/bin/python -m uvicorn service.app:app --host 127.0.0.1 --port 8080 --no-proxy-headers --no-access-log`. Open [API docs](http://127.0.0.1:8080/docs), select **POST /v1/simulation/fcw**, choose **Try it out**, enter the following body and click **Execute**.
 
 ```json
 {"target_id":"demo-01","in_path":true,"gap_m":12,"range_rate_mps":-4}

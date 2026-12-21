@@ -2,7 +2,10 @@
 import argparse
 import hashlib
 import json
-import subprocess
+if __package__:
+    from .local_runtime import download
+else:
+    from local_runtime import download
 from pathlib import Path
 from urllib.parse import urlencode
 
@@ -23,12 +26,6 @@ def source(site, offset=0):
     query = {"$where": f"location='{site}' and global_time between {t} and {t+59900}",
              "$limit": 300000}
     return BASE + "resource/8ect-6jqj.csv?" + urlencode(query).replace("+", "%20")
-
-
-def download(url, path):
-    temp = path.with_suffix(".part")
-    subprocess.run(["curl", "-q", "--proto", "=https", "--proto-redir", "=https", "--max-time", "300", "-fsSL", "--retry", "2", url, "-o", str(temp)], check=True)
-    temp.replace(path)
 
 
 def pairs(d):

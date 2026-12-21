@@ -2,10 +2,11 @@
 import argparse
 import hashlib
 import json
-import os
 import platform
-import subprocess
-import sys
+if __package__:
+    from .local_runtime import stage
+else:
+    from local_runtime import stage
 from importlib.metadata import version
 from pathlib import Path
 
@@ -18,7 +19,6 @@ def main():
     parser.add_argument("--download", action="store_true", help="Refresh four public US DOT windows")
     parser.add_argument("--external", action="store_true", help="Include the public 100-Car pre-event review")
     args = parser.parse_args()
-    env = dict(os.environ, PYTHONPATH=os.pathsep.join([str(ROOT), str(ROOT / "scripts")]))
     OUT.mkdir(exist_ok=True, parents=True)
     manifest = OUT / "verification.json"
     manifest.write_text(json.dumps({"status": "incomplete"}))
@@ -27,11 +27,11 @@ def main():
     if args.external:
         steps.extend(["validate_100car", "acceptance_review"])
     for step in steps:
-        cmd = [sys.executable, "-m", "scripts." + step]
+        args_for_step = []
         if args.download and step in ("replay_ngsim", "ngsim_disagreements", "validate_100car"):
-            cmd.append("--download")
+            args_for_step.append("--download")
         print("Running", step, flush=True)
-        subprocess.run(cmd, env=env, cwd=ROOT, check=True)
+        stage(step, *args_for_step)
     files = [OUT / name for name in ("dashboard.html", "review.json", "decelerations.csv",
                                        "observed.csv", "followup.csv", "paired.csv")]
     files += [ROOT / name for name in ("data/ngsim/events/hashes.json",

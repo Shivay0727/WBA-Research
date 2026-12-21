@@ -4,7 +4,10 @@ import csv
 import sqlite3
 from collections import defaultdict
 from contextlib import closing
-from random import Random
+if __package__:
+    from .local_runtime import simulation_rng
+else:
+    from local_runtime import simulation_rng
 
 from generate_fcw_sample import CUT_IN_TIME, RATE_HZ, pilot_scenarios
 from run_fcw_sql import SQL_DIR, load_telemetry
@@ -19,9 +22,9 @@ DROPOUTS = {
 
 
 def degraded_rows(rows, noise, seed, dropped_steps):
-    random = Random(seed)
+    rng = simulation_rng(seed)
     for row in rows:
-        rate = float(row["range_rate_mps"]) + random.gauss(0, noise)
+        rate = float(row["range_rate_mps"]) + rng.gauss(0, noise)
         step = round(float(row["time_from_onset_s"]) * RATE_HZ)
         if step not in dropped_steps:
             yield {**row, "range_rate_mps": rate}

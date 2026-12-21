@@ -38,7 +38,7 @@ class EvidenceTests(unittest.TestCase):
             paired(d.assign(seed=[1, 2]))
 
     def test_api_screen_boundary(self):
-        with TestClient(app) as client:
+        with TestClient(app, base_url="http://127.0.0.1", client=("127.0.0.1", 50000)) as client:
             self.assertEqual(client.get("/health").json()["status"], "ok")
             x = dict(target_id="test", in_path=True, gap_m=6, range_rate_mps=-2)
             self.assertTrue(client.post("/v1/simulation/fcw", json=x).json()["warning"])
@@ -58,7 +58,7 @@ class EvidenceTests(unittest.TestCase):
 
     def test_monitoring(self):
         import json
-        with TestClient(app) as client, self.assertLogs("uvicorn.error", level="INFO") as logs:
+        with TestClient(app, base_url="http://127.0.0.1", client=("127.0.0.1", 50000)) as client, self.assertLogs("uvicorn.error", level="INFO") as logs:
             client.get("/health")
             client.post("/v1/simulation/fcw", json={})
         records = [json.loads(record.getMessage()) for record in logs.records]

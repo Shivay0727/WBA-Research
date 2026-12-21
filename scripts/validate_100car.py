@@ -3,7 +3,10 @@ import argparse
 import hashlib
 import json
 import math
-import subprocess
+if __package__:
+    from .local_runtime import download as fetch_file
+else:
+    from local_runtime import download as fetch_file
 from pathlib import Path
 
 import numpy as np
@@ -33,11 +36,7 @@ def inputs(download):
     for name, expected in FILES.items():
         path = DATA/name
         if download and not path.exists():
-            tmp = path.with_suffix(".part")
-            subprocess.run(["curl", "-q", "--proto", "=https", "--proto-redir", "=https", "--max-time", "300","-fsSL","--retry","2",BASE+name,"-o",str(tmp)], check=True)
-            if hashlib.sha256(tmp.read_bytes()).hexdigest() != expected:
-                raise ValueError("Source checksum mismatch")
-            tmp.replace(path)
+            fetch_file(BASE + name, path, expected)
         if hashlib.sha256(path.read_bytes()).hexdigest() != expected:
             raise ValueError(name)
     labels = pd.read_csv(DATA/list(FILES)[0],sep="\t",encoding="latin1",header=None,

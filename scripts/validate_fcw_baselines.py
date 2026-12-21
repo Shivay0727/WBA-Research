@@ -2,7 +2,10 @@
 
 import argparse
 import csv
-from random import Random
+if __package__:
+    from .local_runtime import simulation_rng
+else:
+    from local_runtime import simulation_rng
 
 from compare_fcw_baselines import acceleration_aware_estimator
 from generate_fcw_sample import HORIZON, RATE_HZ, Scenario
@@ -30,7 +33,7 @@ def benign_speed_change(time):
 
 
 def fresh_sample(scenario, noise, seed, dropped_steps):
-    random = Random(seed)
+    rng = simulation_rng(seed)
     contact = scenario.contact_time()
     rows = []
     for step in range(-RATE_HZ, HORIZON * RATE_HZ + 1):
@@ -43,7 +46,7 @@ def fresh_sample(scenario, noise, seed, dropped_steps):
             if scenario.name == "benign_speed_change"
             else scenario.target_state(time)
         )
-        error = random.gauss(0, noise)
+        error = rng.gauss(0, noise)
         if step not in dropped_steps:
             rows.append({
                 "scenario_id": scenario.name,

@@ -5,7 +5,10 @@ import sqlite3
 from collections import defaultdict
 from contextlib import closing
 from dataclasses import dataclass
-from random import Random
+if __package__:
+    from .local_runtime import simulation_rng
+else:
+    from local_runtime import simulation_rng
 from statistics import mean
 
 from evaluate_fcw_event_mining import DROPOUTS, assess, degraded_rows
@@ -131,10 +134,10 @@ def family_bootstrap(paired, field, repetitions=2000):
     for baseline, windowed in paired:
         by_case[baseline["scenario_id"]].append(int(windowed[field]) - int(baseline[field]))
     differences = list(by_case.values())
-    random = Random(88)
+    rng = simulation_rng(88)
     draws = []
     for _ in range(repetitions):
-        clusters = random.choices(differences, k=len(differences))
+        clusters = rng.choices(differences, k=len(differences))
         draws.append(mean(value for cluster in clusters for value in cluster))
     draws.sort()
     estimate = mean(value for cluster in differences for value in cluster)

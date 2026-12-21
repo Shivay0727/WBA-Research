@@ -1,9 +1,10 @@
 """Regenerate all approved synthetic experiments and run regression checks."""
 
 from pathlib import Path
-import os
-import subprocess
-import sys
+if __package__:
+    from .local_runtime import stage, test_suite
+else:
+    from local_runtime import stage, test_suite
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -28,14 +29,8 @@ def main():
     )
     for name, *arguments in experiments:
         print(f"Running {name} {' '.join(arguments)}", flush=True)
-        subprocess.run(
-            [sys.executable, str(ROOT / "scripts" / f"{name}.py"), *arguments],
-            cwd=ROOT, check=True,
-        )
-    subprocess.run(
-        [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"],
-        cwd=ROOT, env={**os.environ, "PYTHONPATH": str(ROOT / "scripts")}, check=True,
-    )
+        stage(name, *arguments)
+    test_suite("tests")
 
 
 if __name__ == "__main__":

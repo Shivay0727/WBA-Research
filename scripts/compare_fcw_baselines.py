@@ -3,7 +3,10 @@
 import csv
 from collections import deque
 from math import hypot, sqrt
-from random import Random
+if __package__:
+    from .local_runtime import simulation_rng
+else:
+    from local_runtime import simulation_rng
 
 from generate_fcw_sample import HORIZON, RATE_HZ, Scenario
 from score_fcw_sample import SAMPLE, constant_speed_ttc, replay, score, ttc_input_state
@@ -70,7 +73,7 @@ def acceleration_aware_estimator(window_samples=2, projection_s=None, report_met
 
 
 def stress_sample():
-    random = Random(42)
+    rng = simulation_rng(42)
     scenarios = [
         Scenario("noisy_hard_brake", 14, 5),
         Scenario("noisy_steady", 14),
@@ -93,7 +96,7 @@ def stress_sample():
                 "time_from_onset_s": time,
                 "target_id": target,
                 "gap_m": gap,
-                "range_rate_mps": range_rate + random.gauss(0, 0.25),
+                "range_rate_mps": range_rate + rng.gauss(0, 0.25),
                 "in_path": "1",
             })
     return rows, outcomes

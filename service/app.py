@@ -5,7 +5,8 @@ import logging
 from time import perf_counter
 from typing import Literal
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Request, Response
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 from pydantic import BaseModel, Field
 
 from scripts.score_fcw_sample import TRIGGER_S, constant_speed_ttc, ttc_input_state
@@ -13,6 +14,9 @@ from scripts.score_fcw_sample import TRIGGER_S, constant_speed_ttc, ttc_input_st
 from service.simulation import braking_demand, contact_risk, friction_evidence
 
 app = FastAPI(title="WBA simulation API", version="0.1.0")
+
+
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "[::1]"])
 
 
 class Measurement(BaseModel):
@@ -57,10 +61,15 @@ def risk(measurement: RiskMeasurement):
 
 @app.middleware("http")
 async def monitor_requests(request: Request, call_next):
+    if not request.client or request.client.host not in {"127.0.0.1", "::1"}:
+        return Response(status_code=403)
+    origin = request.headers.get("origin")
+    if origin and origin != f"{request.url.scheme}://{request.headers.get('host')}":
+        return Response(status_code=403)
     started = perf_counter()
     response = await call_next(request)
     logging.getLogger("uvicorn.error").info(json.dumps({
-        "path": request.url.path, "status": response.status_code,
+        "path": getattr(request.scope.get("route"), "path", "unmatched"), "status": response.status_code,
         "latency_ms": round((perf_counter() - started) * 1000, 3),
     }))
     return response

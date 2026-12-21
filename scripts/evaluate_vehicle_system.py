@@ -4,7 +4,10 @@ import csv
 import json
 import sys
 from pathlib import Path
-from random import Random
+if __package__:
+    from .local_runtime import simulation_rng
+else:
+    from local_runtime import simulation_rng
 from statistics import mean
 
 import numpy as np
@@ -24,7 +27,7 @@ def save_rows(name, rows):
 
 
 def replay_vehicle(seed, policy):
-    rng = Random(seed)
+    rng = simulation_rng(seed)
     gap = rng.uniform(6, 40)
     mu = rng.choice((0.25, 0.55, 0.85))
     ego = rng.uniform(12, 26)
@@ -65,7 +68,7 @@ def replay_vehicle(seed, policy):
 
 
 def sensor_samples(seed):
-    rng = Random(seed)
+    rng = simulation_rng(seed)
     speed = rng.uniform(-5, 2)
     distance = 50.0
     previous = distance + rng.gauss(0, 0.04)
@@ -91,7 +94,7 @@ def sensor_trial(seed):
 
 
 def wear_samples(seed):
-    rng = Random(seed)
+    rng = simulation_rng(seed)
     initial = rng.uniform(8, 13)
     daily_wear = rng.uniform(0.015, 0.08)
     inspections = [(day, initial - day * daily_wear + rng.gauss(0, 0.15))
