@@ -1,0 +1,21 @@
+Copyright (c) 2026 WBA Research contributors. All rights reserved.
+
+The original code, documentation and artwork in this repository are
+provided for public inspection. No additional license to copy, modify,
+distribute, sublicense or otherwise reuse these materials is granted.
+
+This notice does not restrict rights granted by applicable law or the
+GitHub Terms of Service, including viewing and forking on GitHub.
+
+Third-party software, datasets and other materials remain subject to their
+own terms. In particular, the following NGSIM adaptations are distributed
+under Creative Commons Attribution-ShareAlike 3.0 Unported (CC BY-SA 3.0).
+
+  docs/media/replay.gif
+  docs/media/ttc-review.png
+  docs/media/scenario-screens.png
+
+Source: US DOT ITS DataHub, NGSIM Vehicle Trajectories
+https://doi.org/10.21949/1504477
+Changes: filtering, pairing, unit conversion, scoring and visualization.
+License: https://creativecommons.org/licenses/by-sa/3.0/

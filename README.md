@@ -1,12 +1,26 @@
 # WBA — Intelligent Braking and Predictive Safety System
 
+[![WBA synthetic system CI](https://github.com/Shivay0727/WBA-Research/actions/workflows/wba.yml/badge.svg?branch=main)](https://github.com/Shivay0727/WBA-Research/actions/workflows/wba.yml)
+
 **Can a forward collision warning react earlier to sustained braking without alerting every time a driver briefly slows down?**
 
 In the tightest pilot case, the lead vehicle braked at 6 m/s² with a 12 m gap. Constant-speed time to collision (TTC) gave 1.30 seconds of warning against a 1.50-second target. An acceleration-aware rule reached 1.50 seconds, but adding 100 ms of delivery delay put it below target again.
 
 **Release decision** — Keep constant-speed TTC as the simulation API reference. Evaluate acceleration-aware rules offline until their timing is more consistent across delays. This independent research prototype has no vehicle control or safety certification.
 
-[User guide (PDF)](output/pdf/WBA-User-Guide.pdf) · [Evaluation report](docs/external_validation.md) · [Security](SECURITY.md)
+[User guide (PDF)](output/pdf/WBA-User-Guide.pdf) · [Evaluation report](docs/external_validation.md) · [Security](SECURITY.md) · [Usage rights](LICENSE)
+
+## Replay a warning disagreement
+
+On I-80, the following vehicle was closing a gap of **11.82 m** at **4.14 m/s**. At detection, the constant-speed rule flagged the pair at **2.85 s** to collision. The model scored the same moment **0.167**, below its 0.35 threshold.
+
+![I-80 event 33. A five-second replay follows the two vehicles and plots speed, bumper gap, ML score and time to collision.](docs/media/replay.gif)
+
+The replay slows down and pauses at detection (0 s). The gap then reached a minimum of 11.72 m over the next three seconds. The vehicles changed speed, so the constant-speed projection no longer held. This observation alone cannot tell us whether a warning was warranted.
+
+[Still frame at detection](docs/media/ttc-review.png) · [Follow-up method](docs/evidence_review.md)
+
+The numbers beside the cars are public study track IDs. The replay, still frame and scenario table adapt [US DOT NGSIM trajectories](https://doi.org/10.21949/1504477) under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Tracks were filtered, paired, converted to SI units, scored and visualized.
 
 ## Results on held-out simulation seeds
 
@@ -25,6 +39,32 @@ Balanced produced 35 fewer false warnings than persistent confirmation. The pair
 
 - **Traffic replay.** Four one-minute [NGSIM windows](docs/ngsim_replay.md) support inspection of 279 lead decelerations. Only 233 have complete three-second follow-up. Recorded gaps alone cannot establish crash prevention.
 - **Independent event labels.** The [100-Car review](docs/external_validation.md) compares crashes and near-crashes using radar strictly before incident onset. Only six crashes had enough history for model scoring. Near-crashes can justify warnings, so the study cannot estimate a normal-driving false-alarm rate.
+
+## Dashboard screenshots
+
+<details>
+<summary>Recorded traffic · Compare model and TTC warnings across five scenarios</summary>
+
+![Scenario table showing 105 of 279 lead-braking events flagged by both screens and one flagged by TTC alone.](docs/media/scenario-screens.png)
+
+Event categories can overlap. Agreement between screens does not establish ground truth.
+
+</details>
+
+<details>
+<summary>Simulated braking · Compare adaptive and emergency-only policies</summary>
+
+![Paired simulation of 250 cases. Contact fell from 64.0% to 48.8% with adaptive braking.](docs/media/simulated-braking.png)
+
+This separate policy experiment uses 250 matched pairs. The contact rate fell by 15.2 percentage points in simulation. The interval for the change in peak jerk includes zero, so the effect on comfort remains uncertain.
+
+</details>
+
+## System architecture
+
+![Three offline workflows compare simulated warning rules, replay NGSIM traffic and score public radar events. The local API retains the constant-speed warning rule.](docs/media/architecture.svg)
+
+[Full-size diagram](docs/media/architecture.svg) · [Pipeline entry point](scripts/run_project.py) · [Study sources](docs/research_sources.md)
 
 ## Review the implementation
 
@@ -123,3 +163,7 @@ docker rm wba-local
 Wait for Uvicorn startup before running the smoke test. Trivy downloads its
 public vulnerability database and reads a temporary image archive locally.
 Do not connect this software to physical vehicle controls.
+
+## Usage rights
+
+All rights reserved for original work. Public access permits review and GitHub forking under GitHub’s terms. No additional reuse license is granted. See the [rights notice and third-party exceptions](LICENSE) for the NGSIM media and source terms.

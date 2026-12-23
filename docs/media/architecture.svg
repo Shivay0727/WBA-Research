@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="624" viewBox="0 0 1200 624" role="img" aria-labelledby="title desc">
+  <title id="title">How WBA evaluates braking warnings</title>
+  <desc id="desc">Simulation provides paired trials and model training. Two public studies support traffic replay and independent event review. The local API retains constant-speed TTC for warnings.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5 0 10Z" fill="#567584"/></marker>
+    <style>
+      text{font-family:Arial,Helvetica,sans-serif;fill:#102d3d}
+      .label{font-size:16px;font-weight:bold;letter-spacing:2px;fill:#496675}
+      .head{font-size:23px;font-weight:bold}
+      .sub{font-size:18px;fill:#415d6c}
+      .edge{stroke:#567584;stroke-width:2.5;marker-end:url(#arrow)}
+      .card{fill:white;stroke:#ccdde2;stroke-width:1.5}
+    </style>
+  </defs>
+  <rect width="1200" height="624" rx="20" fill="#f2f7f8"/>
+  <g class="label"><text class="label" x="44" y="47">01   INPUTS</text><text class="label" x="417" y="47">02   ANALYSIS</text><text class="label" x="846" y="47">03   DASHBOARD</text></g>
+  <g class="card">
+    <rect x="40" y="68" width="315" height="123" rx="12"/>
+    <rect x="40" y="207" width="315" height="123" rx="12"/>
+    <rect x="40" y="346" width="315" height="123" rx="12"/>
+    <rect x="414" y="68" width="370" height="123" rx="12"/>
+    <rect x="414" y="207" width="370" height="123" rx="12"/>
+    <rect x="414" y="346" width="370" height="123" rx="12"/>
+  </g>
+  <g stroke="#007b74" stroke-width="6" stroke-linecap="round">
+    <path d="M41 86v87" stroke="#c96b1d"/><path d="M41 225v87"/><path d="M41 364v87"/>
+  </g>
+  <g class="edge">
+    <path d="M360 130h46"/><path d="M360 269h46"/><path d="M360 408h46"/>
+    <path d="M789 130h46"/><path d="M789 269h46"/><path d="M789 408h46"/>
+  </g>
+  <g fill="#dff2ef">
+    <rect x="842" y="68" width="318" height="123" rx="12"/>
+    <rect x="842" y="207" width="318" height="123" rx="12"/>
+    <rect x="842" y="346" width="318" height="123" rx="12"/>
+  </g>
+  <g class="head">
+    <text x="64" y="106">Simulation</text><text x="437" y="106">Training and paired trials</text><text x="865" y="106">Braking analysis</text>
+    <text x="64" y="245">NGSIM trajectories</text><text x="437" y="245">Vehicle pairing and SQL</text><text x="865" y="245">Vehicle replay</text>
+    <text x="64" y="384">100-Car study</text><text x="437" y="384">Pre-event scoring</text><text x="865" y="384">ML performance</text>
+  </g>
+  <g>
+    <text class="sub" x="64" y="139">Sustained braking and<tspan x="64" dy="24">short slowdowns</tspan></text>
+    <text class="sub" x="437" y="139">Fit a risk model and compare<tspan x="437" dy="24">rules under matched conditions.</tspan></text>
+    <text class="sub" x="865" y="139">Timely warnings and<tspan x="865" dy="24">false alarms by delay</tspan></text>
+    <text class="sub" x="64" y="278">US-101 and I-80<tspan x="64" dy="24">Four windows at 10 Hz</tspan></text>
+    <text class="sub" x="437" y="278">Align tracks, calculate gaps<tspan x="437" dy="24">and check follow-up coverage.</tspan></text>
+    <text class="sub" x="865" y="278">Speed, gap, TTC and<tspan x="865" dy="24">model score over time</tspan></text>
+    <text class="sub" x="64" y="417">Radar observations and<tspan x="64" dy="24">independent event labels</tspan></text>
+    <text class="sub" x="437" y="417">Apply the simulation-trained model<tspan x="437" dy="24">before incident onset.</tspan></text>
+    <text class="sub" x="865" y="417">Crash vs. near-crash ranking<tspan x="865" dy="24">with uncertainty estimates</tspan></text>
+  </g>
+  <rect x="40" y="495" width="1120" height="99" rx="12" fill="#102d3d"/>
+  <text x="65" y="535" style="fill:#71dfce;font-size:17px;font-weight:bold;letter-spacing:1px">LOCAL API</text>
+  <text x="65" y="563" style="fill:#ffffff;font-size:18px">FastAPI</text>
+  <path d="M225 516v57" stroke="#53717c"/>
+  <text x="256" y="537" style="fill:#fff;font-weight:bold;font-size:21px">The warning endpoint uses constant-speed TTC.</text>
+  <text x="256" y="566" style="fill:#cce3e8;font-size:18px">Acceleration-aware rules run offline. No endpoint controls a vehicle.</text>
+</svg>
