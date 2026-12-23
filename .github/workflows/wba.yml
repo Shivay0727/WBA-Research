@@ -19,7 +19,12 @@ jobs:
           pip install bandit==1.9.4 "detect-secrets~=1.5.0"
           bandit -q -r scripts service dashboard tests integration_tests
           detect-secrets scan | python -c 'import json,sys; sys.exit(bool(json.load(sys.stdin)["results"]))'
-      - run: pip install -r training/system-requirements.txt
+      - name: Install and verify the patched dashboard dependency
+        run: |
+          python -m pip install --upgrade "pip>=24"
+          python -m pip install -r training/system-requirements.txt -r reports/requirements-v2.txt
+          python -m pip check
+          python scripts/check_pillow.py
       - run: python scripts/run_system.py
       - run: docker build -t wba-simulation .
       - name: Check isolated simulation container

@@ -85,12 +85,16 @@ This separate policy experiment uses 250 matched pairs. The contact rate fell by
 
 ### First run on macOS or Linux
 
-With repository access, choose **Code → Download ZIP** on GitHub and extract the archive. Open a terminal in the extracted folder containing README.md. Alternatively, clone using the HTTPS URL from **Code**. Install Git, curl and Python 3.11. Run these commands in a terminal.
+With repository access, choose **Code → Download ZIP** on GitHub and extract the archive. Open a terminal in the extracted folder containing README.md. Alternatively, clone using the HTTPS URL from **Code**. Install Git, curl and Python 3.11. The dashboard temporarily builds [a patched Pillow revision](SECURITY.md#dashboard-dependency) from source. On macOS install Xcode Command Line Tools. On Linux install a C compiler, Python 3.11 development headers and zlib development files.
+
+Run these commands from the repository root. If upgrading an existing release environment, skip the first line. Stop any older dashboard process before relaunching.
 
 ```sh
 python3.11 -m venv .venv/release
 source .venv/release/bin/activate
+python -m pip install --upgrade "pip>=24"
 python -m pip install -r training/system-requirements.txt -r reports/requirements-v2.txt
+python scripts/check_pillow.py
 python -m scripts.run_project --external --download
 sh scripts/dashboard_v2.sh
 ```

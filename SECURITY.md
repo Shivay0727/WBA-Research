@@ -51,3 +51,22 @@ Downloads therefore require direct HTTPS access with system trust settings.
 This limits environment inheritance. It does not sandbox filesystem access or
 clean the environment of commands you start directly, such as Docker or Uvicorn.
 Use a trusted checkout and avoid entering credentials into commands or logs.
+
+## Dashboard dependency
+
+Streamlit requires Pillow. The dashboard pins the [maintainers’ fix](https://github.com/python-pillow/Pillow/commit/f1d7ae17507a9131ee5f7599dd045a6ef4d40e08)
+for [GHSA-rr9w-vmjp-9cg9](https://github.com/python-pillow/Pillow/security/advisories/GHSA-rr9w-vmjp-9cg9).
+At the time of this change, the fixed 13.1.0 release was unavailable on PyPI.
+The temporary build identifies itself as 13.1.0.dev0. The version string
+by itself cannot establish whether the fix is present.
+
+Pip checks the source archive SHA-256 before building. The launcher and CI
+check the installed source URL, archive hash and import location. This checks
+installation provenance, not the integrity of every file on the machine.
+The build disables JPEG support because the dashboard uses charts and PNGs.
+Use a dedicated project environment. Do not reuse this build for JPEG workflows.
+
+When a fixed stable wheel is available, replace the temporary requirement,
+update the provenance check and setup instructions, and rerun the dashboard
+tests and dependency audit. The separate simulation API image does not install
+the dashboard requirements.
